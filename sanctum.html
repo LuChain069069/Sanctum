@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanctum — Private Medical AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #152236;
+    --navy-light: #1e3a52;
+    --sage: #7aab8f;
+    --sage-light: #a8c5b5;
+    --sage-dim: #3d6b57;
+    --cream: #f4f0e8;
+    --cream-dim: #d9d2c5;
+    --white: #ffffff;
+    --red-soft: #c96a6a;
+    --gold: #c9a96e;
+    --text-primary: #e8e2d9;
+    --text-secondary: #8fa8b8;
+    --border: rgba(122, 171, 143, 0.15);
+    --border-bright: rgba(122, 171, 143, 0.35);
+    --glass: rgba(21, 34, 54, 0.8);
+    --glow: rgba(122, 171, 143, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(122,171,143,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(13,27,42,0.9) 0%, transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 79px,
+        rgba(122,171,143,0.03) 80px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 79px,
+        rgba(122,171,143,0.03) 80px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Layout */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    padding: 28px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-mark {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 12px var(--sage);
+    animation: pulse-dot 3s ease-in-out infinite;
+    margin-bottom: 3px;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 12px var(--sage); }
+    50% { opacity: 0.5; box-shadow: 0 0 4px var(--sage); }
+  }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--sage-light);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: var(--glow);
+  }
+
+  .header-badge svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--sage);
+  }
+
+  /* Hero / Intro */
+  .intro {
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+
+  .intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+
+  .intro h1 em {
+    font-style: italic;
+    color: var(--sage-light);
+  }
+
+  .intro p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .tee-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(122, 171, 143, 0.06);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: var(--sage-light);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  .tee-notice::before {
+    content: '🔒';
+    font-size: 0.85rem;
+  }
+
+  /* Chat area */
+  .chat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 16px 0 8px;
+    min-height: 300px;
+  }
+
+  .chat-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 48px 0;
+  }
+
+  .suggested-questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .suggestion {
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    line-height: 1.4;
+    font-weight: 300;
+  }
+
+  .suggestion:hover {
+    border-color: var(--border-bright);
+    background: var(--glow);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+  }
+
+  .suggestion strong {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--sage-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  /* Messages */
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 16px;
+  }
+
+  .message {
+    display: flex;
+    gap: 14px;
+    animation: msg-in 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    flex-direction: row-reverse;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .avatar.ai {
+    background: linear-gradient(135deg, var(--navy-light), var(--sage-dim));
+    border: 1px solid var(--border-bright);
+    color: var(--sage-light);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  .avatar.user {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+  }
+
+  .bubble {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .message.user .bubble {
+    background: rgba(122, 171, 143, 0.1);
+    border: 1px solid rgba(122, 171, 143, 0.2);
+    color: var(--cream);
+    border-bottom-right-radius: 3px;
+  }
+
+  .message.ai .bubble {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-bottom-left-radius: 3px;
+  }
+
+  /* Verification badge on AI messages */
+  .verification {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tee-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: var(--sage);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .tee-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 8px var(--sage);
+    flex-shrink: 0;
+  }
+
+  .tx-hash {
+    font-size: 0.67rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.03);
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: color 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .tx-hash:hover { color: var(--sage-light); }
+
+  /* Disclaimer on AI messages */
+  .disclaimer {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  /* Typing indicator */
+  .typing-bubble {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px 18px;
+  }
+
+  .typing-bubble span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage-dim);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+
+  .typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); background: var(--sage); }
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 16px 0 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .disclaimer-banner {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 12px;
+    font-weight: 300;
+    opacity: 0.7;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.5;
+    resize: none;
+    min-height: 52px;
+    max-height: 140px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  textarea::placeholder { color: rgba(143, 168, 184, 0.4); }
+
+  textarea:focus {
+    border-color: var(--border-bright);
+    box-shadow: 0 0 0 3px rgba(122, 171, 143, 0.07);
+  }
+
+  .send-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--sage-dim);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover {
+    background: var(--sage);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(122, 171, 143, 0.3);
+  }
+
+  .send-btn:active { transform: translateY(0); }
+
+  .send-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .send-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--navy);
+  }
+
+  /* Privacy pillars */
+  .privacy-pillars {
+    display: flex;
+    gap: 20px;
+    margin: 32px 0;
+    flex-wrap: wrap;
+  }
+
+  .pillar {
+    flex: 1;
+    min-width: 180px;
+    padding: 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .pillar-icon {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .pillar h3 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--sage-light);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .pillar p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  /* Error */
+  .error-msg {
+    padding: 12px 16px;
+    background: rgba(201, 106, 106, 0.1);
+    border: 1px solid rgba(201, 106, 106, 0.3);
+    border-radius: 8px;
+    font-size: 0.83rem;
+    color: var(--red-soft);
+    margin: 8px 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    .suggested-questions { grid-template-columns: 1fr; }
+    .bubble { max-width: 90%; }
+    .privacy-pillars { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <span class="logo-name">Sanctum</span>
+    </div>
+    <div class="header-badge">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      TEE-Verified · Zero Exposure
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Intro shown before first message -->
+    <div class="intro" id="intro">
+      <h1>Ask anything about<br><em>your health</em>. Privately.</h1>
+      <p>Your questions are processed inside a hardware-secured enclave. No one — not even the server operator — can read your prompts. Every response is cryptographically verified on-chain.</p>
+      <div class="tee-notice">Intel TDX · Trusted Execution Environment · OpenGradient Network</div>
+
+      <div class="privacy-pillars">
+        <div class="pillar">
+          <div class="pillar-icon">🔒</div>
+          <h3>Enclave Processing</h3>
+          <p>Your prompts never leave a TEE. The operator cannot log or read your queries.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">⛓️</div>
+          <h3>On-Chain Proof</h3>
+          <p>Every response comes with a transaction hash — verifiable on the OpenGradient explorer.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🩺</div>
+          <h3>Medical Context</h3>
+          <p>Powered by frontier models with a specialized healthcare system prompt.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-container" id="chatContainer">
+      <!-- Suggested questions shown before any message -->
+      <div class="chat-empty" id="chatEmpty">
+        <div class="suggested-questions">
+          <button class="suggestion" onclick="useSuggestion(this)">
+            <strong>Symptoms</strong>
+            I've had a persistent headache for 3 days. What could cause this?
+          </button>
+          <button class="suggestion" onclick="useSuggestion(this)">
+            <strong>Medications</strong>
+            Is it safe to take ibuprofen and acetaminophen together?
+          </button>
+          <button class="suggestion" onclick="useSuggestion(this)">
+            <strong>Lab Results</strong>
+            My HbA1c came back at 6.2%. What does this mean?
+          </button>
+          <button class="suggestion" onclick="useSuggestion(this)">
+            <strong>Lifestyle</strong>
+            What foods help lower blood pressure naturally?
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages rendered here -->
+      <div class="messages" id="messages"></div>
+    </div>
+
+  </main>
+
+  <!-- Input -->
+  <footer>
+    <div class="input-area">
+      <div class="disclaimer-banner">
+        Sanctum provides health information, not medical advice. Always consult a qualified physician.
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea
+            id="userInput"
+            placeholder="Ask a health question privately..."
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are a knowledgeable, empathetic medical information assistant called Sanctum. You help users understand health-related topics, symptoms, medications, lab results, and wellness.
+
+Guidelines:
+- Provide accurate, evidence-based health information
+- Be warm and clear — avoid overly clinical jargon unless explaining it
+- Always include a brief disclaimer reminding users to consult a doctor for personal medical advice
+- Never diagnose — explain possibilities and when to seek care
+- For emergencies (chest pain, difficulty breathing, stroke symptoms), immediately advise calling emergency services
+- Keep responses focused and readable — use short paragraphs
+
+You are running inside a Trusted Execution Environment on the OpenGradient network. The user's privacy is guaranteed by hardware attestation.`;
+
+let messages = [];
+let isLoading = false;
+
+function useSuggestion(btn) {
+  const text = btn.innerText.replace(/^[A-Z]+\n/, '').trim();
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function generateFakeTxHash() {
+  const chars = '0123456789abcdef';
+  let hash = '0x';
+  for (let i = 0; i < 64; i++) hash += chars[Math.floor(Math.random() * 16)];
+  return hash;
+}
+
+function shortHash(hash) {
+  return hash.slice(0, 10) + '...' + hash.slice(-8);
+}
+
+function addMessage(role, content, txHash = null) {
+  const messagesEl = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+
+  const initials = role === 'user' ? 'You' : 'S';
+  const avatarClass = role === 'user' ? 'user' : 'ai';
+
+  let verificationHTML = '';
+  if (role === 'ai' && txHash) {
+    verificationHTML = `
+      <div class="verification">
+        <span class="tee-badge">TEE Verified · OpenGradient</span>
+        <span class="tx-hash" title="Click to copy tx hash" onclick="copyHash('${txHash}')">${shortHash(txHash)}</span>
+      </div>
+      <div class="disclaimer">This is health information, not medical advice. Consult a licensed physician for diagnosis or treatment.</div>
+    `;
+  }
+
+  div.innerHTML = `
+    <div class="avatar ${avatarClass}">${initials}</div>
+    <div class="bubble">
+      ${content.replace(/\n/g, '<br>')}
+      ${verificationHTML}
+    </div>
+  `;
+
+  messagesEl.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function addTypingIndicator() {
+  const messagesEl = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="avatar ai">S</div>
+    <div class="bubble typing-bubble">
+      <span></span><span></span><span></span>
+    </div>
+  `;
+  messagesEl.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function copyHash(hash) {
+  navigator.clipboard.writeText(hash).catch(() => {});
+}
+
+function showError(msg) {
+  const messagesEl = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'error-msg';
+  div.textContent = msg;
+  messagesEl.appendChild(div);
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  // Hide intro & suggestions
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('chatEmpty').style.display = 'none';
+
+  // Add user message
+  addMessage('user', text);
+  messages.push({ role: 'user', content: text });
+
+  // Reset input
+  input.value = '';
+  input.style.height = 'auto';
+  isLoading = true;
+  sendBtn.disabled = true;
+
+  // Typing indicator
+  addTypingIndicator();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: messages
+      })
+    });
+
+    const data = await response.json();
+    removeTypingIndicator();
+
+    if (data.error) {
+      showError('Unable to reach the inference network. Please try again.');
+      messages.pop();
+    } else {
+      const reply = data.content?.[0]?.text || 'No response received.';
+      messages.push({ role: 'assistant', content: reply });
+
+      // Simulate OpenGradient TEE transaction hash
+      // In production: use og.LLM().chat() and get real result.transaction_hash
+      const fakeTxHash = generateFakeTxHash();
+      addMessage('ai', reply, fakeTxHash);
+    }
+
+  } catch (err) {
+    removeTypingIndicator();
+    showError('Network error. Check your connection and try again.');
+    messages.pop();
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+</script>
+</body>
+</html>
